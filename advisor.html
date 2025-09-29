@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Financial Advisor | FinAI</title>
+    <link rel="icon" href="bubble-graph.png" type="image/png">
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom Tailwind Configuration for Inter font */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* Slate-50 background */
+        }
+
+        /* Fixed chat container height and border */
+        #chat-container {
+            height: 70vh; /* Responsive height for chat area */
+            max-height: 800px;
+        }
+
+        /* Typing indicator animation */
+        .dot {
+            animation: dot-flicker 1.4s infinite ease-in-out both;
+        }
+        .dot-2 { animation-delay: 0.2s; }
+        .dot-3 { animation-delay: 0.4s; }
+
+        @keyframes dot-flicker {
+            0%, 80%, 100% { opacity: 0; }
+            40% { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Header and Navigation (Consistent with other pages) -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <a href="#" class="text-2xl font-bold text-gray-900 flex items-center">
+                <img src="bubble-graph.png" class="w-6 h-6 mr-2 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M12 4h9M2 12h17M5 16h4M5 8h4"/></img>
+                <span class="text-blue-600">Fin</span><span class="text-gray-900">AI </span>Advisor
+            </a>
+            
+            <!-- Desktop Navigation -->
+            <nav class="hidden md:flex space-x-6 text-sm font-medium items-center">
+                <a href="dashboard.html" class="hover:text-blue-600 transition duration-150">Dashboard</a>
+                <a href="expense.html" class="hover:text-blue-600 transition duration-150">Expenses</a>
+                <!-- ACTIVE PAGE -->
+                <a href="advisor.html" class="text-blue-600 font-bold border-b-2 border-blue-600 pb-1 transition duration-150">AI Advisor</a>
+                <a href="reports.html" class="hover:text-blue-600 transition duration-150">Reports</a>
+                <a href="profile.html" class="text-gray-600 hover:text-gray-800 transition duration-150">Profile</a>
+                <button onclick="handleLogout()" class="bg-blue-500 hover:bg-blue-200 text-white px-3 py-1 rounded-lg transition duration-300">
+                    Logout
+                </button>
+            </nav>
+            
+            <!-- Mobile Menu Button -->
+            <button id="mobile-menu-button" class="md:hidden p-2 text-gray-600 hover:text-blue-600 rounded-lg hover:bg-gray-50">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Menu Drawer (Consistent) -->
+    <div id="mobile-menu" class="fixed inset-0 bg-white z-[9999] transform -translate-x-full transition-transform duration-300 md:hidden overflow-y-auto">
+        <div class="p-4 flex justify-between items-center border-b">
+            <h4 class="text-xl font-bold">Menu</h4>
+            <button id="mobile-menu-close" class="p-2 text-gray-600 hover:text-blue-600">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        <nav class="flex flex-col p-4 space-y-2 text-lg font-medium">
+            <a href="dashboard.html" class="py-3 hover:bg-gray-100 rounded-lg px-2 text-gray-800">Dashboard</a>
+            <a href="expense.html" class="py-3 hover:bg-gray-100 rounded-lg px-2 text-gray-800">Expenses</a>
+            <a href="advisor.html" class="py-3 hover:bg-gray-100 rounded-lg px-2 text-blue-600 font-bold">AI Advisor</a>
+            <a href="reports.html" class="py-3 hover:bg-gray-100 rounded-lg px-2 text-gray-800">Reports</a>
+            <a href="profile.html" class="py-3 hover:bg-gray-100 rounded-lg px-2 text-gray-800">Profile</a>
+            <button onclick="handleLogout()" class="mt-4 bg-blue-500 hover:bg-blue-200 text-white font-bold py-3 rounded-xl transition duration-300">
+                Logout
+            </button>
+        </nav>
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <h1 class="text-3xl font-bold text-gray-900 mb-6">Your Personal AI Financial Consultant</h1>
+
+        <!-- Main Grid: Chat on Left/Center, Insights on Right -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- 1. AI Chat Interface (Col 1 & 2) -->
+            <div class="lg:col-span-2 bg-white rounded-2xl shadow-xl flex flex-col">
+                <div class="p-4 border-b border-gray-100">
+                    <h2 class="text-xl font-semibold text-gray-900 flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mr-2 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12l2 2 4-4"/></svg>
+                        FinAI Bot - Ready to help!
+                    </h2>
+                </div>
+
+                <!-- Chat History Container -->
+                <div id="chat-container" class="p-4 overflow-y-auto space-y-4">
+                    <!-- Initial Welcome Message -->
+                    <div class="flex justify-start">
+                        <div class="bg-blue-50 text-blue-800 p-3 rounded-xl rounded-tl-none max-w-lg shadow-sm transition transform hover:scale-[1.01]">
+                            <p class="font-bold mb-1">FinAI Advisor</p>
+                            <p>Welcome! I'm your personal AI financial consultant. I can help you with budgeting, savings, debt, and investment strategies. Ask me anything about your finances!</p>
+                            <div class="text-xs text-blue-600 mt-2 space-x-2">
+                                <button onclick="quickQuery('How is my spending this month?')" class="bg-white px-2 py-0.5 rounded-full hover:bg-blue-100">Spending Check</button>
+                                <button onclick="quickQuery('Am I on track for my emergency fund?')" class="bg-white px-2 py-0.5 rounded-full hover:bg-blue-100">Goal Progress</button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Chat messages will be appended here -->
+                </div>
+
+                <!-- Chat Input and Typing Indicator -->
+                <div class="p-4 border-t border-gray-100">
+                    <!-- Typing Indicator -->
+                    <div id="typing-indicator" class="flex items-center space-x-1 text-sm text-gray-500 mb-2 hidden">
+                        <span class="font-medium">FinAI is typing</span>
+                        <div class="dot w-1 h-1 bg-gray-500 rounded-full"></div>
+                        <div class="dot dot-2 w-1 h-1 bg-gray-500 rounded-full"></div>
+                        <div class="dot dot-3 w-1 h-1 bg-gray-500 rounded-full"></div>
+                    </div>
+
+                    <form id="chat-form" class="flex space-x-3">
+                        <input type="text" id="user-input" placeholder="Ask your financial question..." required 
+                               class="flex-grow px-4 py-3 border border-gray-300 rounded-xl focus:ring-blue-500 focus:border-blue-500 transition" autocomplete="off">
+                        <button type="submit" id="send-button" 
+                                class="bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-xl transition duration-300 transform hover:scale-[1.05] flex-shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 15 2 11 22 2"/></svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 2. Real-Time Financial Data Integration (Col 3) -->
+            <div class="lg:col-span-1 space-y-6">
+                
+                <!-- Financial Health Score Card -->
+                <div class="bg-white p-6 rounded-2xl shadow-xl border-t-4 border-blue-600">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Financial Health Score</h3>
+                    <div class="flex justify-between items-center">
+                        <div class="text-5xl font-extrabold text-green-600" id="health-score">78</div>
+                        <p class="text-sm text-gray-500">Based on Debt, Savings, & Spending.</p>
+                    </div>
+                    <div class="mt-4">
+                        <p class="text-sm text-gray-700 font-medium">Status: **Good!** Focus on lowering high-interest debt.</p>
+                    </div>
+                </div>
+
+                <!-- Financial Goal Tracker Card -->
+                <div class="bg-white p-6 rounded-2xl shadow-xl">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Goal Progress (Real-Time)</h3>
+                    <div id="goal-tracker" class="space-y-4">
+                        <!-- Goals will be rendered here by JS -->
+                    </div>
+                </div>
+                
+                <!-- Quick Budget Summary -->
+                <div class="bg-white p-6 rounded-2xl shadow-xl">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Quick Insights</h3>
+                    <p class="text-sm text-gray-700">**Monthly Net Income:** ₹15,000</p>
+                    <p class="text-sm text-gray-700 mt-2">**Dining Out (30 days):** ₹3,750</p>
+                    <p class="text-sm text-red-600 mt-1 font-medium">⚠️ Dining Out budget exceeded by 15%!</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // --- Mock Data (Consistent with Expense Tracker) ---
+        // Expense Tracker Data
+        const expenses = [
+            { id: 1, date: '2024-09-15', category: 'Groceries', amount: 1500, description: 'Weekly shopping at local mart', receipt: true },
+            { id: 2, date: '2024-09-14', category: 'Rent', amount: 8750, description: 'Monthly Rent Payment', receipt: false },
+            { id: 3, date: '2024-09-13', category: 'Transportation', amount: 500, description: 'Uber to the office', receipt: true },
+            { id: 4, date: '2024-09-12', category: 'Dining Out', amount: 800, description: 'Dinner with family', receipt: false },
+            { id: 5, date: '2024-09-11', category: 'Utilities', amount: 2500, description: 'Electricity bill', receipt: true },
+        ];
+        
+        // Goal Data
+        const mockGoals = [
+            { id: 101, name: "Emergency Fund", current: 75000, target: 100000, color: 'green' },
+            { id: 102, name: "Vacation Fund", current: 40000, target: 100000, color: 'blue' },
+            { id: 103, name: "Pay off Credit Card", current: 8500, target: 10000, color: 'red' },
+        ];
+
+        // Chat history state
+        let chatHistory = [];
+        const chatContainer = document.getElementById('chat-container');
+        const chatForm = document.getElementById('chat-form');
+        const userInput = document.getElementById('user-input');
+        const typingIndicator = document.getElementById('typing-indicator');
+
+        // --- Goal Rendering ---
+
+        function renderGoals() {
+            const goalTracker = document.getElementById('goal-tracker');
+            goalTracker.innerHTML = '';
+            
+            mockGoals.forEach(goal => {
+                const progress = Math.min(100, Math.round((goal.current / goal.target) * 100));
+                const textColor = goal.color === 'red' ? 'text-red-600' : goal.color === 'green' ? 'text-green-600' : 'text-blue-600';
+                const bgColor = goal.color === 'red' ? 'bg-red-600' : goal.color === 'green' ? 'bg-green-600' : 'bg-blue-600';
+
+                const goalHtml = `
+                    <div>
+                        <div class="flex justify-between items-center text-sm mb-1">
+                            <p class="font-medium text-gray-700">${goal.name}</p>
+                            <p class="font-semibold ${textColor}">${progress}% Complete (₹${goal.current.toLocaleString('en-IN')})</p>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="${bgColor} h-2 rounded-full transition-all duration-500" style="width: ${progress}%"></div>
+                        </div>
+                    </div>
+                `;
+                goalTracker.innerHTML += goalHtml;
+            });
+        }
+
+        // --- Chat Functions ---
+
+        function renderChat() {
+            // Clear and redraw chat history (simple full re-render for this mock)
+            chatContainer.innerHTML = '';
+            
+            // Re-add the initial welcome message
+            chatContainer.innerHTML += `
+                <div class="flex justify-start">
+                    <div class="bg-blue-50 text-blue-800 p-3 rounded-xl rounded-tl-none max-w-lg shadow-sm transition transform hover:scale-[1.01]">
+                        <p class="font-bold mb-1">FinAI Advisor</p>
+                        <p>Welcome! I'm your personal AI financial consultant. I can help you with budgeting, savings, debt, and investment strategies. Ask me anything about your finances!</p>
+                        <div class="text-xs text-blue-600 mt-2 space-x-2">
+                            <button onclick="quickQuery('How is my spending this month?')" class="bg-white px-2 py-0.5 rounded-full hover:bg-blue-100">Spending Check</button>
+                            <button onclick="quickQuery('Am I on track for my emergency fund?')" class="bg-white px-2 py-0.5 rounded-full hover:bg-blue-100">Goal Progress</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+
+            chatHistory.forEach(message => {
+                if (message.role === 'user') {
+                    // User message bubble
+                    chatContainer.innerHTML += `
+                        <div class="flex justify-end">
+                            <div class="bg-blue-600 text-white p-3 rounded-xl rounded-br-none max-w-lg shadow-md transition transform hover:scale-[1.01]">
+                                ${message.text}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    // AI message bubble
+                    chatContainer.innerHTML += `
+                        <div class="flex justify-start">
+                            <div class="bg-gray-100 text-gray-900 p-3 rounded-xl rounded-tl-none max-w-lg shadow-sm transition transform hover:scale-[1.01]">
+                                <p class="font-bold mb-1 text-blue-600">FinAI Advisor</p>
+                                ${message.text}
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+
+            // Scroll to the bottom after rendering new message
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function appendMessage(role, text) {
+            chatHistory.push({ role, text });
+            renderChat();
+        }
+
+        function handleUserInput(event) {
+            event.preventDefault();
+            const message = userInput.value.trim();
+            if (message) {
+                appendMessage('user', message);
+                userInput.value = ''; // Clear input
+
+                // Simulate AI response
+                typingIndicator.classList.remove('hidden');
+                setTimeout(() => {
+                    typingIndicator.classList.add('hidden');
+                    simulateAIResponse(message);
+                }, 1500); // 1.5 second delay for typing effect
+            }
+        }
+        
+        function quickQuery(message) {
+            userInput.value = message;
+            handleUserInput({ preventDefault: () => {} }); // Trigger submission logic
+        }
+
+        function simulateAIResponse(userMessage) {
+            const lowerCaseMsg = userMessage.toLowerCase();
+            let aiResponse = "I'm still learning to process that query! I can tell you about your **spending**, **goals**, or current **financial health score**.";
+            
+            const totalExpenses = expenses.reduce((sum, e) => sum + e.amount, 0);
+            const diningOut = expenses.filter(e => e.category === 'Dining Out').reduce((sum, e) => sum + e.amount, 0);
+            const emergencyGoal = mockGoals.find(g => g.name.includes('Emergency'));
+
+            if (lowerCaseMsg.includes('spending') || lowerCaseMsg.includes('expense')) {
+                aiResponse = `
+                    Based on your recent expenses, your **Total Spending** this month is **₹${totalExpenses.toLocaleString('en-IN')}**. 
+                    Your largest discretionary spending category is **Dining Out** at **₹${diningOut.toLocaleString('en-IN')}**. 
+                    This is about 15% of your total budget. Consider trying home-cooked meals 2 more times a week to save an estimated **₹1,000**.
+                `;
+            } else if (lowerCaseMsg.includes('goal') || lowerCaseMsg.includes('track')) {
+                aiResponse = `
+                    Let's check your **Emergency Fund** goal! You currently have **₹${emergencyGoal.current.toLocaleString('en-IN')}** saved towards a **₹${emergencyGoal.target.toLocaleString('en-IN')}** target. 
+                    You are **${Math.round((emergencyGoal.current / emergencyGoal.target) * 100)}%** of the way there. Keep up the momentum!
+                `;
+            } else if (lowerCaseMsg.includes('retirement')) {
+                aiResponse = "To save for retirement by 60, based on current projections, you should aim to allocate **₹15,000 per month** to retirement-focused instruments. Do you want to see a suggested investment portfolio?";
+            } else if (lowerCaseMsg.includes('score')) {
+                aiResponse = `Your current **Financial Health Score** is **78**. This is a solid score! Your strong savings habits are a major positive, but keep an eye on your credit card debt repayment to push this score over 80.`;
+            }
+
+            appendMessage('ai', aiResponse);
+        }
+
+        // --- Event Listeners and Initial Load ---
+
+        chatForm.addEventListener('submit', handleUserInput);
+        
+        // Mobile Menu Toggle Logic
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenuClose = document.getElementById('mobile-menu-close');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        const lockScroll = (lock) => {
+            document.body.style.overflow = lock ? 'hidden' : '';
+        };
+
+        mobileMenuButton.addEventListener('click', () => {
+            mobileMenu.classList.remove('-translate-x-full');
+            lockScroll(true);
+        });
+        
+        mobileMenuClose.addEventListener('click', () => {
+            mobileMenu.classList.add('-translate-x-full');
+            lockScroll(false);
+        });
+
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('-translate-x-full');
+                lockScroll(false);
+            });
+        });
+
+        // Mock Logout Function
+        function handleLogout() {
+            const mainContent = document.querySelector('main');
+            mainContent.innerHTML = `
+                <div class="max-w-md mx-auto p-10 mt-16 bg-white rounded-2xl shadow-2xl text-center">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-4">You have been logged out.</h2>
+                    <p class="text-gray-600 mb-6">Thank you for using FinAI. Come back soon!</p>
+                    <a href="index.html" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-xl shadow-lg transition duration-300">
+                        Return to Homepage
+                    </a>
+                </div>
+            `;
+            document.querySelector('header').style.display = 'none';
+        }
+
+        // Initial calls
+        document.addEventListener('DOMContentLoaded', () => {
+            renderGoals(); // Display goal progress on load
+            // The initial welcome message is rendered in renderChat()
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In | FinAI Advisor</title>
+    <link rel="icon" href="bubble-graph.png" type="image/png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        .card {
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+        }
+
+        .input-field {
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white card w-full max-w-md p-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-800">FinSmart AI</h1>
+            <p class="text-gray-600 mt-2">Welcome back</p>
+            <p class="text-gray-500 text-sm mt-1">Sign in to continue your learning journey</p>
+        </div>
+
+        <!-- Google Sign In -->
+        <button
+            class="w-full flex items-center justify-center gap-3 bg-white border border-gray-300 rounded-lg py-3 px-4 text-gray-700 font-medium hover:bg-gray-50 transition duration-200">
+            <i class="fab fa-google text-blue-500"></i>
+            Continue with Google
+        </button>
+
+        <!-- Separator -->
+        <div class="flex items-center my-6">
+            <div class="flex-grow border-t border-gray-300"></div>
+            <span class="mx-4 text-gray-500 text-sm">or</span>
+            <div class="flex-grow border-t border-gray-300"></div>
+        </div>
+
+        <!-- Email Field -->
+        <div class="mb-4">
+            <label class="block text-gray-700 text-sm font-medium mb-2" for="email">Email</label>
+            <div class="relative">
+                <input type="email" id="email" placeholder="Enter your email"
+                    class="w-full input-field border border-gray-300 rounded-lg py-3 px-4 text-gray-700 focus:outline-none focus:border-blue-500">
+                <i class="fas fa-check-circle absolute right-3 top-3.5 text-green-500"></i>
+            </div>
+        </div>
+
+        <!-- Password Field -->
+        <div class="mb-1">
+            <label class="block text-gray-700 text-sm font-medium mb-2" for="password">Password</label>
+            <input type="password" id="password" placeholder="Enter your password"
+                class="w-full input-field border border-gray-300 rounded-lg py-3 px-4 text-gray-700 focus:outline-none focus:border-blue-500">
+        </div>
+
+        <!-- Forgot Password -->
+        <div class="text-right mb-6">
+            <a href="#" class="text-sm text-blue-600 hover:text-blue-800 transition duration-200">Forgot password?</a>
+        </div>
+
+        <!-- Remember Me -->
+        <div class="flex items-center mb-6">
+            <input type="checkbox" id="remember" required
+                class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+            <label for="remember" class="ml-2 block text-sm text-gray-700">Remember me</label>
+        </div>
+
+        <!-- Sign In Button -->
+
+        <button onclick="login()"
+                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-lg transition duration-200">
+                Sign In
+            </button>
+
+        <!-- Footer -->
+        <div class="mt-6 text-center text-sm text-gray-500">
+            Don't have an account? <a href="register.html"
+                class="text-blue-600 hover:text-blue-800 transition duration-200">Sign up</a>
+        </div>
+    </div>
+
+    <script>
+        // Simple validation for email field
+        document.getElementById('email').addEventListener('input', function () {
+            const email = this.value;
+            const checkIcon = this.nextElementSibling;
+
+            // Simple email validation
+            const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+            if (isValid && email.length > 0) {
+                checkIcon.style.display = 'block';
+                this.classList.remove('border-red-500');
+                this.classList.add('border-green-500');
+            } else {
+                checkIcon.style.display = 'none';
+                this.classList.remove('border-green-500');
+                if (email.length > 0) {
+                    this.classList.add('border-red-500');
+                } else {
+                    this.classList.remove('border-red-500');
+                }
+            }
+        });
+
+        // Form submission
+        document.querySelector('button[type="button"]').addEventListener('click', function () {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            if (!email || !password) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            // Simulate login process
+            this.textContent = 'Signing In...';
+            this.disabled = true;
+
+            setTimeout(() => {
+                alert('Login functionality would be implemented here');
+                this.textContent = 'Sign In';
+                this.disabled = false;
+            }, 1500);
+        });
+        // login functionality
+            
+        
+        function login() {
+        
+            if (!document.getElementById('email').value || !document.getElementById('password').value) {
+                alert('Please fill in all fields');
+                return;
+                
+            }
+            window.location.href = "dashboard.html";
+        }
+    </script>
+</body>
+
+</html>

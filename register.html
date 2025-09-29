@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | FinAI Advisor</title>
+    <link rel="icon" href="bubble-graph.png" type="image/png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            /* Light gray background */
+        }
+    </style>
+</head>
+
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <!-- Registration Card -->
+    <div class="w-full max-w-lg bg-white rounded-2xl shadow-2xl p-6 sm:p-10 transition duration-300">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-extrabold text-gray-900 mb-2">Create Your FinAI Account</h1>
+            <p class="text-gray-500">Start your journey to financial clarity in minutes.</p>
+        </div>
+
+        <form id="register-form" onsubmit="handleRegister(event)">
+            <div class="space-y-5">
+                <!-- Name Field -->
+                <div>
+                    <label for="reg-name" class="block text-sm font-medium text-gray-700">Full Name</label>
+                    <input type="text" id="reg-name" name="name" required
+                        class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition">
+                </div>
+
+                <!-- Email Field -->
+                <div>
+                    <label for="reg-email" class="block text-sm font-medium text-gray-700">Email Address</label>
+                    <input type="email" id="reg-email" name="email" required
+                        oninput="validateEmail('reg-email', 'reg-email-error')"
+                        class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition">
+                    <p id="reg-email-error" class="text-xs text-red-600 mt-1 hidden">Please enter a valid email address.
+                    </p>
+                </div>
+
+                <!-- Company Name Field -->
+                <div>
+                    <label for="reg-name" class="block text-sm font-medium text-gray-700">Occupation</label>
+                    <select type="text" id="reg-name" name="name" required
+                        class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition">
+                        <option value="#" disabled selected>Select your occupation</option>
+                        <option value="student">Student</option>
+                        <option value="Work">Work</option>
+                    </select>
+                </div>
+
+                <!-- Company Experience Field -->
+                <div>
+                    <label for="reg-name" class="block text-sm font-medium text-gray-700">Experience</label>
+                    <input type="number" id="reg-name" name="name"
+                        class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition">
+                </div>
+
+                <!-- Password Field -->
+                <div>
+                    <label for="reg-password" class="block text-sm font-medium text-gray-700">Password</label>
+                    <input type="password" id="reg-password" name="password" required
+                        oninput="validatePassword('reg-password', 'reg-password-strength', 'reg-password-error', 'reg-confirm-password')"
+                        class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition">
+                    <div id="reg-password-strength"
+                        class="h-1 mt-1 rounded-full bg-gray-200 transition-all duration-300"></div>
+                    <p id="reg-password-error" class="text-xs text-red-600 mt-1 hidden">Password must be 8+ chars, incl.
+                        uppercase, number, and symbol.</p>
+                </div>
+
+
+                <!-- Confirm Password Field -->
+                <div>
+                    <label for="reg-confirm-password" class="block text-sm font-medium text-gray-700">Confirm
+                        Password</label>
+                    <input type="password" id="reg-confirm-password" name="confirm_password" required
+                        oninput="checkPasswordMatch('reg-password', 'reg-confirm-password', 'reg-match-error')"
+                        class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition">
+                    <p id="reg-match-error" class="text-xs text-red-600 mt-1 hidden">Passwords do not match.</p>
+                </div>
+
+                <!-- Terms Agreement Checkbox -->
+                <div class="flex items-start pt-2">
+                    <input id="terms-agreement" name="terms-agreement" type="checkbox" required
+                        class="h-4 w-4 text-blue-600 border-gray-300 rounded mt-1 focus:ring-blue-500">
+                    <label for="terms-agreement" class="ml-2 block text-sm text-gray-900">
+                        I agree to the <a href="#" target="_blank"
+                            class="text-blue-600 hover:text-blue-500 underline transition">Terms of Service</a> and <a
+                            href="#" target="_blank"
+                            class="text-blue-600 hover:text-blue-500 underline transition">Privacy Policy</a>.
+                    </label>
+                </div>
+            </div>
+
+            <!-- CTA Button -->
+            <button type="submit" id="submit-button"
+                class="w-full mt-8 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-lg transition duration-300 transform hover:scale-[1.01]">
+                Create Account
+            </button>
+            <!-- Google Sign In -->
+            <button
+                class="w-full flex items-center justify-center gap-3 bg-white border border-gray-300 rounded-lg py-3 px-4 text-gray-700 font-medium hover:bg-gray-50 transition duration-200 mt-5 hover:bg-blue-500">
+                <i class="fab fa-google text-blue-500"></i>
+                Continue with Google
+            </button>
+
+
+            <p id="register-form-error" class="text-center text-sm text-red-600 mt-4 hidden"></p>
+        </form>
+
+        <!-- Login Link -->
+        <div class="mt-6 text-center">
+            <p class="text-sm text-gray-600">
+                Already have an account?
+                <a href="login.html" class="text-blue-600 hover:text-blue-500 font-semibold ml-1 transition">
+                    Login here
+                </a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        // Password must be 8+ characters, and include 1 uppercase, 1 number, 1 symbol
+        const passwordStrengthRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+
+        // --- Validation Functions ---
+
+        function validateEmail(emailId, errorId) {
+            const emailInput = document.getElementById(emailId);
+            const errorElement = document.getElementById(errorId);
+
+            if (!emailInput.value || emailRegex.test(emailInput.value)) {
+                errorElement.classList.add('hidden');
+                return true;
+            } else {
+                errorElement.classList.remove('hidden');
+                return false;
+            }
+        }
+
+        function validatePassword(passwordId, strengthBarId, errorId, confirmPasswordId) {
+            const passwordInput = document.getElementById(passwordId);
+            const strengthBar = document.getElementById(strengthBarId);
+            const errorElement = document.getElementById(errorId);
+            const confirmInput = document.getElementById(confirmPasswordId);
+
+            const score = passwordInput.value.length;
+
+            // Visual strength indicator logic
+            if (score < 4) {
+                strengthBar.style.width = '33%';
+                strengthBar.style.backgroundColor = '#f87171'; // Red
+            } else if (score < 8) {
+                strengthBar.style.width = '66%';
+                strengthBar.style.backgroundColor = '#fcd34d'; // Yellow
+            } else {
+                strengthBar.style.width = '100%';
+                strengthBar.style.backgroundColor = '#10b981'; // Green
+            }
+
+            const isStrong = passwordStrengthRegex.test(passwordInput.value);
+
+            if (isStrong) {
+                errorElement.classList.add('hidden');
+            } else {
+                errorElement.classList.remove('hidden');
+            }
+
+            // Check password match automatically when main password changes
+            if (confirmInput) {
+                checkPasswordMatch(passwordId, confirmPasswordId, 'reg-match-error');
+            }
+
+            return isStrong;
+        }
+
+        function checkPasswordMatch(passwordId, confirmPasswordId, errorId) {
+            const password = document.getElementById(passwordId).value;
+            const confirmPassword = document.getElementById(confirmPasswordId).value;
+            const errorElement = document.getElementById(errorId);
+
+            if (confirmPassword.length === 0) {
+                errorElement.classList.add('hidden');
+                return false;
+            }
+
+            if (password === confirmPassword) {
+                errorElement.classList.add('hidden');
+                return true;
+            } else {
+                errorElement.classList.remove('hidden');
+                return false;
+            }
+        }
+
+        // --- Submission Handler ---
+
+        function handleRegister(event) {
+            event.preventDefault();
+
+            const emailValid = validateEmail('reg-email', 'reg-email-error');
+            const passwordValid = validatePassword('reg-password', 'reg-password-strength', 'reg-password-error', 'reg-confirm-password');
+            const passwordsMatch = checkPasswordMatch('reg-password', 'reg-confirm-password', 'reg-match-error');
+            const termsAgreed = document.getElementById('terms-agreement').checked;
+
+            const formError = document.getElementById('register-form-error');
+
+            if (emailValid && passwordValid && passwordsMatch && termsAgreed) {
+                // --- MOCK REGISTRATION SUCCESS ---
+                formError.classList.add('hidden');
+                document.getElementById('submit-button').innerText = 'Creating Account...';
+                document.getElementById('submit-button').disabled = true;
+
+                // Simulate network delay and success redirect
+                setTimeout(() => {
+                    const formContainer = document.getElementById('register-form').parentNode;
+                    formContainer.innerHTML = `
+                        <div class="text-center p-8">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-16 h-16 text-green-500 mx-auto mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-8.85"/><path d="m22 4-7.1 7.1-2.9-2.9"/></svg>
+                            <h4 class="text-xl font-semibold text-gray-900 mb-2">Success! Check Your Email.</h4>
+                            <p class="text-gray-600 mb-6">A verification link has been sent. Once verified, please login to continue.</p>
+                            <a href="login.html" class="w-full inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-xl shadow-lg transition duration-300">
+                                Go to Login Page
+                            </a>
+                        </div>
+                    `;
+                }, 1500);
+
+            } else {
+                formError.innerText = "Please ensure all fields are filled correctly and terms are accepted.";
+                formError.classList.remove('hidden');
+            }
+        }
+
+    </script>
+</body>
+
+</html>

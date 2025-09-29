@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinSmart AI - Personal Finance Advisor</title>
+    <link rel="icon" href="bubble-graph.png" type="image/png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563eb',
+                        secondary: '#10b981',
+                        accent: '#8b5cf6',
+                        dark: '#1e293b',
+                        light: '#f8fafc'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'fade-in': 'fadeIn 0.8s ease-in-out',
+                        'slide-up': 'slideUp 0.8s ease-out',
+                        'pulse-slow': 'pulse 3s infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(30px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #2563eb 0%, #10b981 100%);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #2563eb, #10b981);
+            --webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .feature-icon {
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover .feature-icon {
+            transform: scale(1.1);
+        }
+
+        .scroll-fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease;
+        }
+
+        .scroll-fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .chat-bubble {
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.5s;
+            transform: rotate(90deg);
+            transform-origin: 50% 50%;
+        }
+
+        .floating-cta {
+            animation: pulse-slow 2s infinite;
+            box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.3);
+        }
+
+        @media (max-width: 767px) {
+
+            #register-button,
+            #login-button {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body class="font-sans bg-light text-dark">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <img src="bubble-graph.png" class="w-6 h-6 mr-2 text-blue-600" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 20h9M12 4h9M2 12h17M5 16h4M5 8h4" />
+                        </img>
+                        <span class="text-xl font-bold">FinSmart AI</span>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#features" class=" text-gray-600 hover:text-primary transition">Features</a>
+                    <a href="#how-it-works" class="text-gray-600 hover:text-primary transition">How It Works</a>
+                    <a href="#insights" class="text-gray-600 hover:text-primary transition">Insights</a>
+                    <a href="#testimonials" class="text-gray-600 hover:text-primary transition">Testimonials</a>
+                </div>
+                <div class="flex items-center">
+                    <a href="login.html"> <button id="login-button"
+                            class="bg-primary text-white px-4 py-2 rounded-lg font-medium margin-left-100p me-6">Log
+                            In</button></a>
+                    <a href="register.html"><button id="register-button"
+                            class="bg-primary text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition">Register</button></a>
+                    <button class="md:hidden ml-4 text-gray-600">
+                        <i id="mobile-menu-button" class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+
+
+    <!-- Mobile Menu Drawer (Hidden by default) -->
+    <div id="mobile-menu"
+        class="fixed inset-0 bg-white z-[9999] transform -translate-x-full transition-transform duration-300 md:hidden overflow-y-auto">
+        <div class="p-4 flex justify-between items-center border-b">
+            <h4 class="text-xl font-bold">Menu</h4>
+            <button id="mobile-menu-close" class="p-2 text-gray-600 hover:text-blue-600">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        <nav class="flex flex-col p-4 space-y-2 text-lg font-medium">
+            <a href="#features" class="py-3 hover:bg-gray-100 rounded-lg px-2 text-blue-600 font-bold">Features</a>
+            <a href="#how-it-works" class="py-3 hover:bg-gray-100 rounded-lg px-2 text-gray-800">How It Works</a>
+            <a href="#insights" class="py-3 hover:bg-gray-100 rounded-lg px-2 text-gray-800">Insights</a>
+            <a href="#testimonials" class="py-3 hover:bg-gray-100 rounded-lg px-2 text-gray-800">Testimonials</a>
+            <button onclick="handleLogin()"
+                class="mt-4 bg-blue-500 text-white hover:bg-grey-200 text-white-700 font-bold py-3 rounded-xl transition duration-300">
+                Log In
+            </button>
+            <button onclick="handleRegister()"
+                class="mt-4 bg-blue-500 text-white hover:bg-gray-200 text-gray-700 font-bold py-3 rounded-xl transition duration-300">
+                Register
+            </button>
+
+
+        </nav>
+    </div>
+    <!-- Hero Section -->
+    <section class="gradient-bg text-white py-20 md:py-32">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row items-center">
+                <div class="md:w-1/2 mb-10 md:mb-0 animate-fade-in">
+                    <h1 class="text-4xl md:text-5xl font-bold mb-4">Take Control of Your Financial Future with
+                        AI-Powered Insights</h1>
+                    <p class="text-xl mb-8 opacity-90">Track your spending, set goals, and get personalized financial
+                        advice to optimize your money management.</p>
+                    <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+                        <button
+                            class="bg-white text-primary px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition">
+                            Get Started</button>
+                        <button
+                            class="bg-transparent border border-white text-white px-6 py-3 rounded-lg font-semibold hover:bg-white hover:bg-opacity-10 transition">See
+                            How It Works</button>
+                    </div>
+                </div>
+                <div class="md:w-1/2 flex justify-center animate-float">
+                    <div class="relative w-full max-w-md">
+                        <div class="bg-white rounded-2xl shadow-xl p-6 text-dark">
+                            <div class="flex justify-between items-center mb-6">
+                                <h3 class="font-semibold">Financial Dashboard</h3>
+                                <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">Live</span>
+                            </div>
+                            <div class="mb-6">
+                                <div class="flex justify-between mb-2">
+                                    <span>Monthly Budget</span>
+                                    <span>$3,500 / $4,000</span>
+                                </div>
+                                <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+                                    <div class="h-full bg-secondary" style="width: 87.5%"></div>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 mb-6">
+                                <div class="bg-gray-50 p-3 rounded-lg">
+                                    <div class="text-xs text-gray-500">Income</div>
+                                    <div class="font-semibold">$5,200</div>
+                                </div>
+                                <div class="bg-gray-50 p-3 rounded-lg">
+                                    <div class="text-xs text-gray-500">Expenses</div>
+                                    <div class="font-semibold">$3,500</div>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <div class="text-sm font-medium mb-2">Spending by Category</div>
+                                <div class="space-y-2">
+                                    <div class="flex items-center">
+                                        <div class="w-3 h-3 bg-blue-500 rounded-full mr-2"></div>
+                                        <span class="text-xs flex-1">Housing</span>
+                                        <span class="text-xs font-medium">$1,500</span>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <div class="w-3 h-3 bg-green-500 rounded-full mr-2"></div>
+                                        <span class="text-xs flex-1">Food</span>
+                                        <span class="text-xs font-medium">$600</span>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <div class="w-3 h-3 bg-purple-500 rounded-full mr-2"></div>
+                                        <span class="text-xs flex-1">Transport</span>
+                                        <span class="text-xs font-medium">$400</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="absolute -bottom-6 -right-6 bg-white rounded-2xl shadow-xl p-4 w-3/4">
+                            <div class="flex items-center mb-2">
+                                <div
+                                    class="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-white mr-2">
+                                    <i class="fas fa-robot"></i>
+                                </div>
+                                <div class="text-sm font-medium">AI Assistant</div>
+                            </div>
+                            <div class="text-xs text-gray-600">Based on your spending, I recommend increasing your
+                                emergency fund by 15% this month.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Key Features -->
+    <section id="features" class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 scroll-fade-in">
+                <h2 class="text-3xl font-bold mb-4">AI-Powered Financial Management</h2>
+                <p class="text-lg text-gray-600 max-w-3xl mx-auto">Our platform combines advanced AI with intuitive
+                    design to give you complete control over your finances.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="feature-card bg-light p-6 rounded-xl card-hover scroll-fade-in">
+                    <div class="w-12 h-12 gradient-bg rounded-lg flex items-center justify-center mb-4 feature-icon">
+                        <i class="fas fa-chart-pie text-white text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Expense Tracking</h3>
+                    <p class="text-gray-600 mb-4">Easily categorize your expenses and see where your money is going.</p>
+                    <a href="#" class="text-primary font-medium flex items-center">Learn More <i
+                            class="fas fa-arrow-right ml-2"></i></a>
+                </div>
+
+                <div class="feature-card bg-light p-6 rounded-xl card-hover scroll-fade-in">
+                    <div class="w-12 h-12 gradient-bg rounded-lg flex items-center justify-center mb-4 feature-icon">
+                        <i class="fas fa-robot text-white text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">AI Financial Advice</h3>
+                    <p class="text-gray-600 mb-4">Get personalized financial tips based on your spending patterns.</p>
+                    <a href="#" class="text-primary font-medium flex items-center">Learn More <i
+                            class="fas fa-arrow-right ml-2"></i></a>
+                </div>
+
+                <div class="feature-card bg-light p-6 rounded-xl card-hover scroll-fade-in">
+                    <div class="w-12 h-12 gradient-bg rounded-lg flex items-center justify-center mb-4 feature-icon">
+                        <i class="fas fa-bullseye text-white text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Goal Setting</h3>
+                    <p class="text-gray-600 mb-4">Set financial goals and track your progress over time.</p>
+                    <a href="#" class="text-primary font-medium flex items-center">Learn More <i
+                            class="fas fa-arrow-right ml-2"></i></a>
+                </div>
+
+                <div class="feature-card bg-light p-6 rounded-xl card-hover scroll-fade-in">
+                    <div class="w-12 h-12 gradient-bg rounded-lg flex items-center justify-center mb-4 feature-icon">
+                        <i class="fas fa-chart-line text-white text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Investment Suggestions</h3>
+                    <p class="text-gray-600 mb-4">Receive tailored investment advice based on your risk tolerance and
+                        goals.</p>
+                    <a href="#" class="text-primary font-medium flex items-center">Learn More <i
+                            class="fas fa-arrow-right ml-2"></i></a>
+                </div>
+
+                <div class="feature-card bg-light p-6 rounded-xl card-hover scroll-fade-in ">
+                    <div class="w-12 h-12 gradient-bg rounded-lg flex items-center justify-center mb-4 feature-icon">
+                        <i class="fas fa-credit-card text-white text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Debt Management</h3>
+                    <p class="text-gray-600 mb-4">Plan and track your debt repayment with actionable steps.</p>
+                    <a href="#" class="text-primary font-medium flex items-center">Learn More <i
+                            class="fas fa-arrow-right ml-2"></i></a>
+                </div>
+
+                <div class="feature-card bg-light p-6 rounded-xl card-hover scroll-fade-in">
+                    <div class="w-12 h-12 gradient-bg rounded-lg flex items-center justify-center mb-4 feature-icon">
+                        <i class="fas fa-receipt text-white text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Tax Planning</h3>
+                    <p class="text-gray-600 mb-4">AI-driven suggestions for optimizing your taxes and saving more.</p>
+                    <a href="#" class="text-primary font-medium flex items-center">Learn More <i
+                            class="fas fa-arrow-right ml-2"></i></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="py-16 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 scroll-fade-in">
+                <h2 class="text-3xl font-bold mb-4">How FinSmart AI Works</h2>
+                <p class="text-lg text-gray-600 max-w-3xl mx-auto">Getting started with your personal financial advisor
+                    is simple and takes just a few minutes.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="text-center scroll-fade-in">
+                    <div class="w-20 h-20 gradient-bg rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-user-plus text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Sign Up</h3>
+                    <p class="text-gray-600">Create an account and link your bank accounts and financial data.</p>
+                </div>
+
+                <div class="text-center scroll-fade-in">
+                    <div class="w-20 h-20 gradient-bg rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-chart-bar text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Track Your Spending</h3>
+                    <p class="text-gray-600">Log and categorize your expenses automatically with AI.</p>
+                </div>
+
+                <div class="text-center scroll-fade-in">
+                    <div class="w-20 h-20 gradient-bg rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-lightbulb text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Get Personalized Advice</h3>
+                    <p class="text-gray-600">Receive real-time, tailored financial recommendations based on your data.
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-16 text-center">
+                <button
+                    class="bg-primary text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition">Start
+                    Your Free Trial</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Financial Insights & Personalization -->
+    <section id="insights" class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 scroll-fade-in">
+                <h2 class="text-3xl font-bold mb-4">Personalized Financial Insights</h2>
+                <p class="text-lg text-gray-600 max-w-3xl mx-auto">Our AI analyzes your financial data to provide
+                    actionable insights tailored to your unique situation.</p>
+            </div>
+
+            <div class="flex flex-col md:flex-row items-center">
+                <div class="md:w-1/2 mb-10 md:mb-0 scroll-fade-in">
+                    <h3 class="text-2xl font-semibold mb-4">Your Financial Health Score</h3>
+                    <p class="text-gray-600 mb-6">Our AI calculates a comprehensive financial health score based on your
+                        income, expenses, savings, debt, and credit factors.</p>
+
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="font-medium">Budget Optimization</span>
+                                <span class="text-primary">85%</span>
+                            </div>
+                            <div class="h-2 bg-gray-200 rounded-full">
+                                <div class="h-full bg-primary rounded-full" style="width: 85%"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="font-medium">Savings Rate</span>
+                                <span class="text-secondary">72%</span>
+                            </div>
+                            <div class="h-2 bg-gray-200 rounded-full">
+                                <div class="h-full bg-secondary rounded-full" style="width: 72%"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="font-medium">Debt Management</span>
+                                <span class="text-accent">63%</span>
+                            </div>
+                            <div class="h-2 bg-gray-200 rounded-full">
+                                <div class="h-full bg-accent rounded-full" style="width: 63%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 bg-green-50 p-4 rounded-lg">
+                        <div class="flex items-start">
+                            <i class="fas fa-check-circle text-green-500 mt-1 mr-2"></i>
+                            <div>
+                                <h4 class="font-semibold text-green-800">AI Recommendation</h4>
+                                <p class="text-green-700 text-sm">Based on your spending patterns, we recommend
+                                    increasing your emergency fund allocation by 15% this month.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="md:w-1/2 flex justify-center scroll-fade-in">
+                    <div class="bg-light p-6 rounded-xl shadow-sm w-full max-w-md">
+                        <h3 class="text-xl font-semibold mb-4">Goal Progress</h3>
+
+                        <div class="space-y-6">
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span class="font-medium">Emergency Fund</span>
+                                    <span>$3,800 / $5,000</span>
+                                </div>
+                                <div class="h-3 bg-gray-200 rounded-full overflow-hidden">
+                                    <div class="h-full bg-secondary" style="width: 76%"></div>
+                                </div>
+                                <p class="text-xs text-gray-500 mt-1">Estimated completion: 2 months</p>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span class="font-medium">Down Payment</span>
+                                    <span>$12,500 / $30,000</span>
+                                </div>
+                                <div class="h-3 bg-gray-200 rounded-full overflow-hidden">
+                                    <div class="h-full bg-primary" style="width: 42%"></div>
+                                </div>
+                                <p class="text-xs text-gray-500 mt-1">Estimated completion: 14 months</p>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span class="font-medium">Credit Card Payoff</span>
+                                    <span>$2,200 / $5,000</span>
+                                </div>
+                                <div class="h-3 bg-gray-200 rounded-full overflow-hidden">
+                                    <div class="h-full bg-accent" style="width: 44%"></div>
+                                </div>
+                                <p class="text-xs text-gray-500 mt-1">Estimated completion: 7 months</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section id="testimonials" class="py-16 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 scroll-fade-in">
+                <h2 class="text-3xl font-bold mb-4">What Our Users Say</h2>
+                <p class="text-lg text-gray-600 max-w-3xl mx-auto">Join thousands of users who have transformed their
+                    financial lives with FinSmart AI.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-xl shadow-sm scroll-fade-in">
+                    <div class="flex items-center mb-4">
+                        <div
+                            class="w-12 h-12 bg-primary rounded-full flex items-center justify-center text-white font-bold mr-4">
+                            JS</div>
+                        <div>
+                            <h4 class="font-semibold">Jessica Smith</h4>
+                            <p class="text-gray-500 text-sm">Marketing Manager</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 mb-4">"FinSmart AI helped me pay off $15,000 in credit card debt in just 18
+                        months. The personalized repayment plan was a game-changer!"</p>
+                    <div class="flex text-yellow-400">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm scroll-fade-in">
+                    <div class="flex items-center mb-4">
+                        <div
+                            class="w-12 h-12 bg-secondary rounded-full flex items-center justify-center text-white font-bold mr-4">
+                            MR</div>
+                        <div>
+                            <h4 class="font-semibold">Michael Rodriguez</h4>
+                            <p class="text-gray-500 text-sm">Software Engineer</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 mb-4">"The AI investment suggestions have increased my portfolio returns by
+                        23% compared to my previous strategy. Incredible platform!"</p>
+                    <div class="flex text-yellow-400">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm scroll-fade-in">
+                    <div class="flex items-center mb-4">
+                        <div
+                            class="w-12 h-12 bg-accent rounded-full flex items-center justify-center text-white font-bold mr-4">
+                            AK</div>
+                        <div>
+                            <h4 class="font-semibold">Amanda Kim</h4>
+                            <p class="text-gray-500 text-sm">Teacher</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 mb-4">"I never understood investing until I started using FinSmart AI. The
+                        educational content and simple explanations made all the difference."</p>
+                    <div class="flex text-yellow-400">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-12 text-center">
+                <button
+                    class="bg-primary text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition">Start
+                    Your Journey</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="py-16 gradient-bg text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="text-3xl font-bold mb-4">Ready to Transform Your Financial Future?</h2>
+            <p class="text-xl mb-8 max-w-3xl mx-auto">Join over 100,000 users who are already taking control of their
+                finances with AI-powered insights.</p>
+            <div class="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4">
+                <button
+                    class="bg-white text-primary px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition">Start
+                    Managing My Finances</button>
+                <button
+                    class="bg-transparent border border-white text-white px-6 py-3 rounded-lg font-semibold hover:bg-white hover:bg-opacity-10 transition">Book
+                    a Free Consultation</button>
+            </div>
+            <p class="mt-4 text-sm opacity-80">No credit card required • 14-day free trial • Cancel anytime</p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center mb-4">
+                        <img src="bubble-graph.png" class="w-6 h-6 mr-2 text-blue-600" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 20h9M12 4h9M2 12h17M5 16h4M5 8h4" />
+                        <span class="text-xl font-bold">FinSmart AI</span>
+                    </div>
+                    <p class="text-gray-400">AI-powered personal finance advisor helping you achieve financial freedom.
+                    </p>
+                    <div class="flex space-x-4 mt-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition"><i
+                                class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition"><i
+                                class="fab fa-linkedin-in"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition"><i
+                                class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold mb-4">Product</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition">Features</a></li>
+                        <li><a href="#" class="hover:text-white transition">Pricing</a></li>
+                        <li><a href="#" class="hover:text-white transition">Security</a></li>
+                        <li><a href="#" class="hover:text-white transition">FAQ</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold mb-4">Company</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition">About Us</a></li>
+                        <li><a href="#" class="hover:text-white transition">Careers</a></li>
+                        <li><a href="#" class="hover:text-white transition">Blog</a></li>
+                        <li><a href="#" class="hover:text-white transition">Contact</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold mb-4">Legal</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-white transition">Terms of Service</a></li>
+                        <li><a href="#" class="hover:text-white transition">Cookie Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2023 FinSmart AI. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating Chatbot -->
+    <div class="fixed bottom-6 right-6 z-40">
+        <a href="advisor.html">
+            <div
+                class="bg-primary text-white rounded-full w-14 h-14 flex items-center justify-center shadow-lg cursor-pointer chat-bubble">
+                <i class="fas fa-robot text-xl"></i>
+            </div>
+        </a>
+    </div>
+
+
+
+
+    <script>
+        // Scroll animation
+        document.addEventListener('DOMContentLoaded', function () {
+            const scrollElements = document.querySelectorAll('.scroll-fade-in');
+
+            const elementInView = (el, dividend = 1) => {
+                const elementTop = el.getBoundingClientRect().top;
+                return (
+                    elementTop <= (window.innerHeight || document.documentElement.clientHeight) / dividend
+                );
+            };
+
+            const displayScrollElement = (element) => {
+                element.classList.add('visible');
+            };
+
+            const handleScrollAnimation = () => {
+                scrollElements.forEach((el) => {
+                    if (elementInView(el, 1.25)) {
+                        displayScrollElement(el);
+                    }
+                });
+            };
+
+            window.addEventListener('scroll', () => {
+                handleScrollAnimation();
+            });
+
+            // Initial check in case elements are already in view
+            handleScrollAnimation();
+
+            // Smooth scrolling for anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+
+                    const targetId = this.getAttribute('href');
+                    if (targetId === '#') return;
+
+                    const targetElement = document.querySelector(targetId);
+                    if (targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 80,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+        });
+        // --- Navigation and Utility Functions ---
+
+        // Mobile Menu Toggle Logic
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenuClose = document.getElementById('mobile-menu-close');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        const lockScroll = (lock) => {
+            document.body.style.overflow = lock ? 'hidden' : '';
+        };
+
+        mobileMenuButton.addEventListener('click', () => {
+            mobileMenu.classList.remove('-translate-x-full');
+            lockScroll(true);
+        });
+
+        mobileMenuClose.addEventListener('click', () => {
+            mobileMenu.classList.add('-translate-x-full');
+            lockScroll(false);
+        });
+
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                // Ensure menu closes when a link is clicked, though on dashboard page, they lead nowhere in this mock
+                mobileMenu.classList.add('-translate-x-full');
+                lockScroll(false);
+            });
+        });
+
+        // Mock Login Function
+        function handleLogin() {
+            // Clear user session (mock){
+            // Redirect to homepage or login page after logout
+            window.location.href = "login.html"; // Change this to your actual login/homepage URL
+        }
+        // Mock Register Function
+        function handleRegister() {
+            // Clear user session (mock){
+            // Redirect to homepage or login page after logout
+            window.location.href = "register.html"; // Change this to your actual login/homepage URL
+        }
+
+
+    </script>
+</body>
+
+</html>
